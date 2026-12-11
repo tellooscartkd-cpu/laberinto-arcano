@@ -943,12 +943,12 @@ function stepTraps(dt){if(!V.volley)return;let sl=0,sx=0,sz=0;for(let k=V.volley
     if(!dead&&!me.fly&&!me.dn&&Math.abs(d.x-me.x)<.38&&Math.abs(d.z-me.z)<.38){damage(1,'¡Te dio! Cuando suene el clic, corre hacia atrás');d.run=99}
     if(dead||d.run>=99){burst(d.x,d.y,d.z,'#ffb03a',5);world.remove(d.m);V.darts.splice(k,1)}}}
 const STYLES=['explorador','taekwondo','robot'],STN=['Explorador','Taekwondo','Robotito'];
-Object.assign(MAT,{skin:M('#ffd9b8'),blush:new THREE.MeshBasicMaterial({color:'#ff9ab8'})});
+Object.assign(MAT,{skin:M('#f2bc94'),blush:new THREE.MeshBasicMaterial({color:'#ff9ab8'})});
 GE.tor2=new THREE.TorusGeometry(1,.25,10,24);
 function part(g,geo,mat,s,p,r,o){const m=new THREE.Mesh(geo,mat);m.scale.set(...s);m.position.set(...p);if(r)m.rotation.set(...r);if(o!==false){const q=new THREE.Mesh(geo,OUT);q.scale.setScalar(o||1.08);m.add(q)}g.add(m);return m}
 function face(g,y,z,big){for(const s of [-1,1]){part(g,GE.sph,MAT.eye,[.09,big?.12:.1,.05],[s*.12,y,z],null,1.15);part(g,GE.sph,MAT.pupil,[.05,.07,.03],[s*.12,y-.01,z+.035],null,false);part(g,GE.sph,MAT.eye,[.02,.02,.01],[s*.12-.02,y+.035,z+.06],null,false);part(g,GE.sph,MAT.blush,[.05,.025,.01],[s*.22,y-.09,z-.03],null,false)}
   const mo=new THREE.Mesh(new THREE.TorusGeometry(.05,.012,6,12,Math.PI),MAT.pupil);mo.position.set(0,y-.12,z+.02);mo.rotation.z=Math.PI;g.add(mo)}
-function limbs(g,cloth,shoe,legc){const arms=[];for(const s of [-1,1]){const a=new THREE.Group();a.position.set(s*.33,1.02,0);g.add(a);part(a,GE.cyl,cloth,[.09,.36,.09],[0,-.16,0]);part(a,GE.cyl,cloth,[.1,.05,.1],[0,-.33,0],null,false);part(a,GE.sph,MAT.skin,[.085,.105,.095],[0,-.42,.01],null,false);part(a,GE.sph,MAT.skin,[.038,.055,.038],[-s*.055,-.39,.07],[.4,0,-s*.5],false);a.rotation.z=s*.18;arms.push(a);
+function limbs(g,cloth,shoe,legc){const arms=[];for(const s of [-1,1]){const a=new THREE.Group();a.position.set(s*.35,1.02,0);g.add(a);part(a,GE.cyl,cloth,[.09,.36,.09],[0,-.16,0]);part(a,GE.cyl,cloth,[.1,.05,.1],[0,-.33,0],null,false);part(a,GE.sph,MAT.skin,[.085,.105,.095],[0,-.42,.01],null,false);part(a,GE.sph,MAT.skin,[.038,.055,.038],[-s*.055,-.39,.07],[.4,0,-s*.5],false);a.rotation.z=s*.24;arms.push(a);
   part(g,GE.cyl,legc,[.1,.32,.1],[s*.14,.24,0]);part(g,GE.sph,shoe,[.13,.09,.19],[s*.14,.07,.05])}g.userData.arms=arms}
 let STRAWM=null;function STRAW(){if(STRAWM)return STRAWM;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#e9c46a';x.fillRect(0,0,128,128);
   for(let i=0;i<128;i+=6){x.fillStyle=i%12?'#d4a94a':'#f3d98a';x.fillRect(0,i,128,3)}x.globalAlpha=.35;for(let i=0;i<128;i+=8){x.fillStyle='#b88a30';x.fillRect(i,0,2,128)}x.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,1);
@@ -1175,7 +1175,7 @@ const PR=new THREE.WebGLRenderer({canvas:$('pvw'),antialias:true,alpha:true});PR
 const PS=new THREE.Scene();PS.add(new THREE.HemisphereLight('#ffffff','#6a4fb0',.9));{const d=new THREE.DirectionalLight('#fff1d0',.9);d.position.set(3,5,4);PS.add(d)}
 const PC=new THREE.PerspectiveCamera(30,150/170,.1,50);PC.position.set(0,1.25,5.2);PC.lookAt(0,.95,0);let PA=null;
 function prevBuild(){if(PA)PS.remove(PA);PA=avatarStyle(STYLES[myStyle],COLORS[myColor],myGen);PS.add(PA)}
-function prevLoop(t){requestAnimationFrame(prevLoop);if(!$('start').classList.contains('hide')&&PA){PA.rotation.y=t/1400;if(PA.userData.arms)PA.userData.arms[1].rotation.z=-1.2+Math.sin(t/300)*.6;PR.render(PS,PC)}}
+function prevLoop(t){requestAnimationFrame(prevLoop);if(!$('start').classList.contains('hide')&&PA){PA.rotation.y=t/1400;PR.render(PS,PC)}}
 const gnw=$('gnw');['Niño','Niña'].forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',i===0);b.onclick=()=>{myGen=i;[...gnw.children].forEach((x,k)=>x.setAttribute('aria-pressed',k===i));try{localStorage.setItem('lab_gn',i)}catch(_){}prevBuild()};gnw.appendChild(b)});
 try{const gv=+localStorage.getItem('lab_gn');if(gv>=0&&gv<2)gnw.children[gv].click()}catch(_){}
 try{const st=+localStorage.getItem('lab_st');if(st>=0&&st<3)stw.children[st].click()}catch(_){}
