@@ -4,10 +4,10 @@ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8').replace('<!
 const RFILE=path.join(__dirname,'ranking.json');let RANK={solo:[],duo:[],trio:[],grupo:[]};try{Object.assign(RANK,JSON.parse(fs.readFileSync(RFILE,'utf8')))}catch(e){}
 let rT=null;const saveR=()=>{clearTimeout(rT);rT=setTimeout(()=>fs.writeFile(RFILE,JSON.stringify(RANK),()=>{}),1000)};
 function addRank(b){if(!b||typeof b.id!=='string'||!Array.isArray(b.names))return;const names=b.names.filter(n=>typeof n==='string').map(n=>n.replace(/[\u0000-\u001f<>]/g,'').slice(0,12)).filter(Boolean).slice(0,5);if(!names.length)return;
-  const lvl=Math.max(1,Math.min(999,b.lvl|0)),resets=Math.max(0,Math.min(9999,b.resets|0)),ms=Math.max(0,Math.min(864e5,b.ms|0)),id=b.id.slice(0,60);
+  const lvl=Math.max(1,Math.min(999,b.lvl|0)),pf=Math.max(1,Math.min(5,b.pf|0)),resets=Math.max(0,Math.min(9999,b.resets|0)),ms=Math.max(0,Math.min(864e5,b.ms|0)),id=b.id.slice(0,60);
   const mode=names.length===1?'solo':names.length===2?'duo':names.length===3?'trio':'grupo',L=RANK[mode];const old=L.find(e=>e.id===id);
-  if(old)Object.assign(old,{names,lvl:Math.max(old.lvl,lvl),resets,ms,at:Date.now()});else L.push({id,names,lvl,resets,ms,at:Date.now()});
-  L.sort((a,b)=>b.lvl-a.lvl||a.resets-b.resets||a.ms-b.ms);L.length=Math.min(L.length,50);saveR()}
+  if(old){const better=lvl>old.lvl||(lvl===old.lvl&&pf>(old.pf||1));Object.assign(old,{names,lvl:Math.max(old.lvl,lvl),pf:better?pf:(old.pf||1),resets,ms,at:Date.now()})}else L.push({id,names,lvl,pf,resets,ms,at:Date.now()});
+  L.sort((a,b)=>b.lvl-a.lvl||(b.pf||1)-(a.pf||1)||a.resets-b.resets||a.ms-b.ms);L.length=Math.min(L.length,50);saveR()}
 const srv=http.createServer((q,r)=>{
   if(q.url==='/ranking'){r.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});r.end(JSON.stringify(RANK));return}
   if(q.url==='/rank'&&q.method==='POST'){let d='';q.on('data',c=>{d+=c;if(d.length>4000)q.destroy()});q.on('end',()=>{try{addRank(JSON.parse(d))}catch(e){}r.writeHead(204);r.end()});return}
